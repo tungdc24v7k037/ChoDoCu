@@ -514,3 +514,30 @@
     word-break: break-word;
     white-space: normal;
 }
+.save-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.save-btn.favorite-active {
+    color: #ef4444;
+    border-color: #fecaca;
+    background: #fff1f2;
+}
+
+.save-btn:hover {
+    color: #ef4444;
+}
+
+.save-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.save-btn i {
+    font-size: 18px;
+}

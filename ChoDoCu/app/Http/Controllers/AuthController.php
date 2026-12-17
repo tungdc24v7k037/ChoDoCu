@@ -17,10 +17,14 @@ class AuthController extends Controller
     
 public function login(Request $request)
 {
-    $credentials = $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required'],
-    ]);
+   $credentials = $request->validate([
+    'email' => 'required|email',
+    'password' => 'required|string',
+], [
+    'email.required' => 'Vui lòng nhập email.',
+    'email.email' => 'Địa chỉ email không hợp lệ.',
+    'password.required' => 'Vui lòng nhập mật khẩu.',
+]);
 
     if (Auth::attempt(
         $credentials,
@@ -104,10 +108,7 @@ public function register(Request $request)
     ]);
 
     
-$member = \App\Models\Role::where(
-    'slug',
-    'member'
-)->firstOrFail();
+$member = \App\Models\Role::where('slug', 'user')->firstOrFail();
 
 $user = \Illuminate\Support\Facades\DB::transaction(
     function () use ($validated, $member) {
@@ -127,8 +128,11 @@ Auth::login($user);
 
 $request->session()->regenerate();
 
-return redirect('/')
-    ->with('success', 'Đăng ký tài khoản thành công!');
-
+return redirect()
+    ->route('login')
+    ->with(
+        'success',
+        'Đăng ký tài khoản thành công! Vui lòng đăng nhập.'
+    );
 }
 }

@@ -144,4 +144,26 @@ class ChatController extends Controller
         'count' => $count
     ]);
 }
+public function markAsRead(Conversation $conversation)
+{
+    $userId = auth()->id();
+
+    if (
+        $conversation->buyer_id != $userId &&
+        $conversation->seller_id != $userId
+    ) {
+        abort(403);
+    }
+
+    Message::where('conversation_id', $conversation->id)
+        ->where('sender_id', '!=', $userId)
+        ->where('is_read', 0)
+        ->update([
+            'is_read' => 1,
+        ]);
+
+    return response()->json([
+        'success' => true,
+    ]);
+}
 }

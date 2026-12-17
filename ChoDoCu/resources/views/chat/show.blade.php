@@ -126,6 +126,7 @@
     /* MAIN CHAT */
 
     .chat-main {
+        min-height: 0;
         background: #fff;
 
         display: flex;
@@ -203,6 +204,7 @@
     /* MESSAGE AREA */
 
     .messages {
+        min-height: 0;
         flex: 1;
 
         padding: 24px;
@@ -306,100 +308,98 @@
             display: none;
         }
     }
+    .trade-box {
+    padding: 14px 20px;
+    background: white;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.trade-box p {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.trade-box.trade-pending {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.trade-box.trade-success {
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.trade-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.trade-btn {
+    padding: 11px 18px;
+    border-radius: 9px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.trade-btn-green {
+    background: #16a34a;
+    color: white;
+}
+
+.trade-btn-gray {
+    background: #e5e7eb;
+    color: #444;
+}
+
+.trade-btn:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.trade-input {
+    display: block;
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 8px 0;
+    box-sizing: border-box;
+    background: white;
+}
+
+.trade-rating-result {
+    color: #eab308;
+    font-size: 19px;
+    margin-top: 10px;
+}
+
+.trade-comment {
+    color: #374151;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.trade-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 10px;
+}
     </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite('resources/js/app.js')
 </head>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
 
-    const messageForm = document.getElementById('messageForm');
-    const messageInput = document.getElementById('messageInput');
-    const messages = document.getElementById('messages');
-
-    if (!messageForm) {
-        console.log('Không tìm thấy messageForm');
-        return;
-    }
-
-    messageForm.addEventListener('submit', async function(e) {
-
-        // QUAN TRỌNG: không cho form chuyển trang
-        e.preventDefault();
-
-        const text = messageInput.value.trim();
-
-        if (!text) {
-            return;
-        }
-
-        const csrfToken = messageForm.querySelector(
-            'input[name="_token"]'
-        ).value;
-
-        try {
-
-            const response = await fetch(messageForm.action, {
-                method: 'POST',
-
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-
-                body: JSON.stringify({
-                    message: text
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                console.error(data);
-                return;
-            }
-
-            // Thêm tin vừa gửi vào giao diện
-            const messageRow = document.createElement('div');
-            messageRow.className = 'message-row mine';
-
-            const bubble = document.createElement('div');
-            bubble.className = 'bubble';
-
-            const messageText = document.createElement('div');
-            messageText.textContent = data.message.text;
-
-            const messageTime = document.createElement('div');
-            messageTime.className = 'message-time';
-            messageTime.textContent = data.message.time;
-
-            bubble.appendChild(messageText);
-            bubble.appendChild(messageTime);
-
-            messageRow.appendChild(bubble);
-
-            if (messages) {
-                messages.appendChild(messageRow);
-                messages.scrollTop = messages.scrollHeight;
-            }
-
-            // Xóa nội dung input
-            messageInput.value = '';
-            messageInput.focus();
-
-        } catch (error) {
-            console.error('Lỗi gửi tin nhắn:', error);
-        }
-
-    });
-
-});
-</script>
 
 <body>
 
     @php
     $otherUser =
-    $conversation->buyer_id === auth()->id()
+    $conversation->buyer_id == auth()->id()
     ? $conversation->seller
     : $conversation->buyer;
     @endphp
@@ -429,12 +429,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
             @php
             $person =
-            $item->buyer_id === auth()->id()
+            $item->buyer_id == auth()->id()
             ? $item->seller
             : $item->buyer;
             @endphp
 
-            <a href="{{ route('chat.show', $item) }}" class="conversation-item
+            <a data-conversation-id="{{ $item->id }}" href="{{ route('chat.show', $item) }}" class="conversation-item
                 {{ $item->id === $conversation->id ? 'active' : '' }}">
 
                 <img src="{{ $item->listing->primaryImage->image_path ?? asset('img/avatar-default.png') }}"
@@ -473,8 +473,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             {{ $otherUser->name ?? 'Người dùng' }}
                         </div>
 
-                        <div class="online">
-                            ● Đang hoạt động
+                        <div class="online" id="chatConnection">
+                            Đang kết nối chat...
                         </div>
                     </div>
 
@@ -514,12 +514,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
             {{-- MESSAGE LIST --}}
+            <div id="tradePanel"></div>
             <div class="messages" id="messages">
 
-                @foreach($conversation->messages as $message)
+                @foreach($conversation->messages->sortBy('id') as $message)
 
-                <div class="message-row
-            {{ $message->sender_id === auth()->id()
+                <div data-message-id="{{ $message->id }}" class="message-row
+            {{ $message->sender_id == auth()->id()
                 ? 'mine'
                 : 'theirs' }}
         ">
@@ -543,7 +544,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <form id="messageForm" action="{{ route('chat.send', $conversation) }}" method="POST" class="message-form">
                 @csrf
 
-                <textarea id="messageInput" name="message" placeholder="Nhập tin nhắn..." required></textarea>
+                <textarea id="messageInput" name="message" maxlength="2000" placeholder="Nhập tin nhắn..." required></textarea>
 
                 <button type="submit">
                     <i class="fa-solid fa-paper-plane"></i>
@@ -555,83 +556,265 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
 
-    <script>
-    const messages = document.getElementById('messages');
+    
 
-    if (messages) {
-        messages.scrollTop = messages.scrollHeight;
+<script type="module">
+const form = document.getElementById('messageForm');
+const input = document.getElementById('messageInput');
+const messages = document.getElementById('messages');
+const status = document.getElementById('chatConnection');
+const userId = @json(auth()->id());
+const conversationId = @json($conversation->id);
+const conversationIds = @json($conversations->pluck('id')->values());
+const readUrl = {{ Illuminate\Support\Js::from(route('chat.read', $conversation)) }};
+const token = form.querySelector('[name="_token"]').value;
+const seen = new Set([...messages.querySelectorAll('[data-message-id]')].map(el => String(el.dataset.messageId)));
+let sending = false;
+function scrollBottom() { messages.scrollTop = messages.scrollHeight; }
+function updateSidebar(m) {
+    const item = document.querySelector(`[data-conversation-id="${Number(m.conversation_id)}"]`);
+    if (!item) return;
+    item.querySelector('.conversation-info p').textContent = m.text;
+    const first = item.parentElement.querySelector('.conversation-item');
+    if (first !== item) first.before(item);
+}
+function append(m) {
+    if (seen.has(String(m.id))) return;
+    seen.add(String(m.id));
+    const row = document.createElement('div');
+    row.dataset.messageId = m.id;
+    row.className = 'message-row ' + (String(m.sender_id) === String(userId) ? 'mine' : 'theirs');
+    const bubble = document.createElement('div'); bubble.className = 'bubble';
+    const text = document.createElement('div'); text.textContent = m.text;
+    const time = document.createElement('div'); time.className = 'message-time'; time.textContent = m.time;
+    bubble.append(text, time); row.append(bubble); messages.append(row); scrollBottom();
+}
+async function markRead() {
+
+    if (document.visibilityState !== 'visible') {
+        return;
     }
-    const messageForm = document.getElementById('messageForm');
-    const messageInput = document.getElementById('messageInput');
-    const messages = document.getElementById('messages');
 
-    messageForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
+    try {
 
-        const text = messageInput.value.trim();
+        const response = await fetch(readUrl, {
 
-        if (!text) return;
+            method: 'POST',
 
-        const token = messageForm.querySelector(
-            'input[name="_token"]'
-        ).value;
-
-        try {
-
-            const response = await fetch(messageForm.action, {
-                method: 'POST',
-
-                headers: {
-                    'X-CSRF-TOKEN': token,
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                },
-
-                body: JSON.stringify({
-                    message: text
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                return;
+            headers: {
+                'X-CSRF-TOKEN': token,
+                'Accept': 'application/json'
             }
+        });
 
-            const row = document.createElement('div');
-            row.className = 'message-row mine';
+        if (response.ok) {
 
-            const bubble = document.createElement('div');
-            bubble.className = 'bubble';
-
-            bubble.innerHTML = `
-            ${escapeHtml(data.message.text)}
-            <div class="message-time">
-                ${data.message.time}
-            </div>
-        `;
-
-            row.appendChild(bubble);
-            messages.appendChild(row);
-
-            messageInput.value = '';
-
-            messages.scrollTop = messages.scrollHeight;
-
-        } catch (error) {
-            console.error(error);
+            document.dispatchEvent(
+                new Event('chat:read')
+            );
         }
-    });
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+    } catch (error) {
+
+        console.error(error);
+    }
+}
+form.addEventListener('submit', async e => {
+    e.preventDefault(); const text = input.value.trim(); if (!text || sending) return;
+    sending = true; const button = form.querySelector('button'); button.disabled = true;
+    try {
+        const headers = {'X-CSRF-TOKEN':token,'Accept':'application/json','Content-Type':'application/json'};
+        const socket = window.Echo?.socketId(); if (socket) headers['X-Socket-ID'] = socket;
+        const response = await fetch(form.action,{method:'POST',headers,body:JSON.stringify({message:text})});
+        const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Không gửi được tin nhắn');
+        append(data.message); updateSidebar(data.message); if(input.value.trim() === text) input.value = ''; input.focus();
+    } catch(e) { alert(e.message); } finally { sending = false; button.disabled = false; }
+});
+input.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+scrollBottom();
+if (window.Echo) {
+    for (const id of conversationIds) {
+        const channel = window.Echo.private(`chat.${id}`);
+        channel.listen('.message.sent', m => {
+            updateSidebar(m);
+            if (String(m.conversation_id) === String(conversationId)) {
+                append(m); if (String(m.sender_id) !== String(userId)) markRead();
+            }
+        });
+        if (String(id) === String(conversationId)) {
+            channel.subscribed(() => { status.textContent = '● Chat realtime đã kết nối'; });
+            channel.error(e => { status.textContent = 'Không thể kết nối chat'; console.error(e); });
+        }
+    }
+    window.Echo.connector.pusher.connection.bind('state_change', ({current}) => {
+        if(current !== 'connected') status.textContent = 'Chat realtime: mất kết nối / đang kết nối';
+    });
+} else { status.textContent = 'Chưa tải Laravel Echo'; }
+document.addEventListener('visibilitychange', markRead);
+// XÁC NHẬN GIAO DỊCH
+
+const tradePanel = document.getElementById('tradePanel');
+
+const tradePanelUrl = @json(
+    route('trades.panel', $conversation->id)
+);
+
+let tradeProcessing = false;
+let tradeRequestNumber = 0;
+
+async function loadTradePanel(force = false) {
+
+    if (tradeProcessing) return;
+
+    // Không làm mất nội dung người mua đang nhập đánh giá
+    if (!force && tradePanel.querySelector('details[open]')) {
+        return;
     }
 
-    messages.scrollTop = messages.scrollHeight;
-    </script>
+    const requestId = ++tradeRequestNumber;
 
+    try {
+
+        const response = await fetch(tradePanelUrl, {
+
+            headers: {
+                'Accept': 'text/html',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+
+            cache: 'no-store'
+        });
+
+        if (!response.ok) return;
+
+        const html = await response.text();
+
+        if (requestId === tradeRequestNumber) {
+
+            tradePanel.innerHTML = html;
+        }
+
+    } catch (error) {
+
+        console.error('Lỗi tải giao dịch:', error);
+    }
+}
+
+tradePanel.addEventListener('submit', async function (event) {
+
+    event.preventDefault();
+
+    if (tradeProcessing) return;
+
+    const tradeForm = event.target;
+
+    const formData = new FormData(tradeForm);
+
+    // Lấy giá trị từ nút xác nhận hoặc hủy
+    if (event.submitter?.name) {
+
+        formData.set(
+            event.submitter.name,
+            event.submitter.value
+        );
+    }
+
+    if (formData.get('status') === 'confirmed') {
+
+        if (!confirm(
+            'Bạn xác nhận đã hoàn tất giao dịch này?'
+        )) return;
+    }
+
+    tradeProcessing = true;
+
+    // Hủy hiệu lực những phản hồi tải cũ
+    tradeRequestNumber++;
+
+    const buttons = tradeForm.querySelectorAll('button');
+
+    buttons.forEach(button => button.disabled = true);
+
+    let completed = false;
+
+    try {
+
+        const response = await fetch(tradeForm.action, {
+
+            method: 'POST',
+
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.message || 'Không thể xử lý giao dịch.'
+            );
+        }
+
+        completed = true;
+
+    } catch (error) {
+
+        alert(error.message);
+
+    } finally {
+
+        tradeProcessing = false;
+
+        buttons.forEach(button => button.disabled = false);
+    }
+
+    if (completed) {
+
+        await loadTradePanel(true);
+    }
+});
+
+// Nhận thay đổi giao dịch từ người bên kia
+if (window.Echo) {
+
+    window.Echo.private(`chat.${conversationId}`)
+        .listen('.trade.changed', function () {
+
+            loadTradePanel();
+
+        })
+        .subscribed(function () {
+
+            loadTradePanel();
+        });
+}
+
+// Đồng bộ lại khi quay vào cuộc trò chuyện
+document.addEventListener('visibilitychange', function () {
+
+    if (document.visibilityState === 'visible') {
+
+        loadTradePanel();
+    }
+});
+
+// Dự phòng khi WebSocket mất kết nối
+setInterval(function () {
+
+    if (document.visibilityState === 'visible') {
+
+        loadTradePanel();
+    }
+
+}, 30000);
+
+loadTradePanel();
+</script>
 </body>
 
 </html>

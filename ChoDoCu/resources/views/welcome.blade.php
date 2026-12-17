@@ -22,13 +22,13 @@
     <div class="category-slider">
         <div class="category-scroll" id="categoryScroll">
             @foreach ($categories as $item)
-            <a href="{{ route('categories.show', $item->slug) }}" class="category-item">
-                @if (!empty($item->image))
-                <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}">
-                @endif
+                <a href="{{ route('categories.show', $item->slug) }}" class="category-item">
+                    @if (!empty($item->image))
+                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}">
+                    @endif
 
-                <span>{{ $item->name }}</span>
-            </a>
+                    <span>{{ $item->name }}</span>
+                </a>
             @endforeach
         </div>
 
@@ -46,127 +46,133 @@
                 </div>
 
                 @if ($listings->count() > 0)
-                <div class="listing-grid">
+                    <div class="listing-grid">
 
-                    @foreach ($listings as $listing)
-                    <article class="listing-card">
+                        @foreach ($listings as $listing)
+                            <article class="listing-card">
 
-                        <a href="#" class="listing-image-wrapper">
+                                <div class="listing-image-wrapper">
 
-                            @if ($listing->primaryImage)
-                            <img src="{{ $listing->primaryImage->image_path }}" alt="{{ $listing->title }}"
-                                class="listing-image">
-                            @else
-                            <div class="listing-placeholder">
-                                Không có ảnh
-                            </div>
-                            @endif
+                                    <a href="{{ route('listings.show', $listing->slug) }}" style="display:block;">
 
-                            <button type="button" class="favorite-button" onclick="event.preventDefault();"
-                                aria-label="Yêu thích">
-                                ♡
-                            </button>
+                                        @if($listing->primaryImage)
 
-                            <span class="listing-time">
-                                {{ $listing->created_at->diffForHumans() }}
-                            </span>
-                        </a>
+                                            <img src="{{ $listing->primaryImage->image_path }}" alt="{{ $listing->title }}"
+                                                class="listing-image">
 
-                        <div class="listing-content">
+                                        @else
 
-                            <a href="{{ route('listings.show', $listing->slug) }}" class="listing-title">
-                                {{ $listing->title }}
-                            </a>
+                                            <div class="listing-placeholder">
+                                                Không có ảnh
+                                            </div>
 
-                            @if (!empty($listing->category))
-                            <div class="listing-category">
-                                {{ $listing->category->name }}
-                            </div>
-                            @endif
-
-                            <div class="listing-price">
-                                {{ number_format($listing->price, 0, ',', '.') }} đ
-                            </div>
-
-                            <div class="listing-footer">
-                                <div class="listing-location">
-                                    <span>⌖</span>
-
-                                    <div>
-                                        @if (!empty($listing->district))
-                                        <div>{{ $listing->district }}</div>
                                         @endif
 
-                                        @if (!empty($listing->ward))
-                                        <div>{{ $listing->ward }}</div>
-                                        @endif
-                                    </div>
+                                        <span class="listing-time">
+                                            {{ $listing->created_at->diffForHumans() }}
+                                        </span>
+
+                                    </a>
+
+                                    @include('components.favorite-button')
+
                                 </div>
 
-                                <button type="button" class="listing-more" aria-label="Tùy chọn">
-                                    ⋮
-                                </button>
-                            </div>
+                                <div class="listing-content">
+
+                                    <a href="{{ route('listings.show', $listing->slug) }}" class="listing-title">
+                                        {{ $listing->title }}
+                                    </a>
+
+                                    @if (!empty($listing->category))
+                                        <div class="listing-category">
+                                            {{ $listing->category->name }}
+                                        </div>
+                                    @endif
+
+                                    <div class="listing-price">
+                                        {{ number_format($listing->price, 0, ',', '.') }} đ
+                                    </div>
+
+                                    <div class="listing-footer">
+                                        <div class="listing-location">
+                                            <span>⌖</span>
+
+                                            <div>
+                                                @if (!empty($listing->district))
+                                                    <div>{{ $listing->district }}</div>
+                                                @endif
+
+                                                @if (!empty($listing->ward))
+                                                    <div>{{ $listing->ward }}</div>
+                                                @endif
+                                            </div>
+                                        </div>
+
+                                        <button type="button" class="listing-more" aria-label="Tùy chọn">
+                                            ⋮
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </article>
+                        @endforeach
+
+                    </div>
+
+                    @if($listings->hasPages())
+
+                        <div class="manage-pagination">
+
+                            {{-- Previous --}}
+                            @if($listings->onFirstPage())
+
+                                <span class="page-btn disabled">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </span>
+
+                            @else
+
+                                <a href="{{ $listings->previousPageUrl() }}" class="page-btn">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </a>
+
+                            @endif
+
+
+                            {{-- Số trang --}}
+                            @for($page = 1; $page <= $listings->lastPage(); $page++)
+
+                                    <a href="{{ $listings->url($page) }}" class="page-number
+                                {{ $listings->currentPage() == $page ? 'active' : '' }}">
+                                        {{ $page }}
+                                    </a>
+
+                            @endfor
+
+
+                            {{-- Next --}}
+                            @if($listings->hasMorePages())
+
+                                <a href="{{ $listings->nextPageUrl() }}" class="page-btn">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </a>
+
+                            @else
+
+                                <span class="page-btn disabled">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </span>
+
+                            @endif
 
                         </div>
-                    </article>
-                    @endforeach
-
-                </div>
-
-                @if($listings->hasPages())
-
-                <div class="manage-pagination">
-
-                    {{-- Previous --}}
-                    @if($listings->onFirstPage())
-
-                    <span class="page-btn disabled">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </span>
-
-                    @else
-
-                    <a href="{{ $listings->previousPageUrl() }}" class="page-btn">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </a>
 
                     @endif
-
-
-                    {{-- Số trang --}}
-                    @for($page = 1; $page <= $listings->lastPage(); $page++)
-
-                        <a href="{{ $listings->url($page) }}" class="page-number
-                {{ $listings->currentPage() == $page ? 'active' : '' }}">
-                            {{ $page }}
-                        </a>
-
-                        @endfor
-
-
-                        {{-- Next --}}
-                        @if($listings->hasMorePages())
-
-                        <a href="{{ $listings->nextPageUrl() }}" class="page-btn">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </a>
-
-                        @else
-
-                        <span class="page-btn disabled">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </span>
-
-                        @endif
-
-                </div>
-
-                @endif
                 @else
-                <div class="listing-empty">
-                    Chưa có sản phẩm nào trong danh mục này.
-                </div>
+                    <div class="listing-empty">
+                        Chưa có sản phẩm nào trong danh mục này.
+                    </div>
                 @endif
 
             </div>

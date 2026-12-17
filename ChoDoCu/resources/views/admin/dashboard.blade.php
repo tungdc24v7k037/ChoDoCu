@@ -4,43 +4,44 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>ChoDoCu Admin — Demo UI</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script>
-    tailwind.config = {
-        darkMode: 'class'
-    }
+        tailwind.config = {
+            darkMode: 'class'
+        }
     </script>
     <style>
-    body {
-        font-family: Inter, ui-sans-serif, system-ui, sans-serif
-    }
+        body {
+            font-family: Inter, ui-sans-serif, system-ui, sans-serif
+        }
 
-    .nav-active {
-        background: #eef2ff;
-        color: #465fff
-    }
+        .nav-active {
+            background: #eef2ff;
+            color: #465fff
+        }
 
-    .dark .nav-active {
-        background: #26345a;
-        color: #a5b4fc
-    }
+        .dark .nav-active {
+            background: #26345a;
+            color: #a5b4fc
+        }
 
-    .card {
-        border: 1px solid #e5e7eb;
-        border-radius: 18px;
-        background: white
-    }
+        .card {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            background: white
+        }
 
-    .dark .card {
-        background: #1c2434;
-        border-color: #344054
-    }
+        .dark .card {
+            background: #1c2434;
+            border-color: #344054
+        }
 
-    .dark body {
-        background: #101828
-    }
+        .dark body {
+            background: #101828
+        }
     </style>
 </head>
 
@@ -59,11 +60,20 @@
                     class="nav-item w-full flex gap-3 items-center px-4 py-3 rounded-xl text-sm"><span>▤</span> Tin
                     đăng</button><button data-page="users"
                     class="nav-item w-full flex gap-3 items-center px-4 py-3 rounded-xl text-sm"><span>♙</span> Người
-                    dùng</button><button data-page="categories"
-                    class="nav-item w-full flex gap-3 items-center px-4 py-3 rounded-xl text-sm"><span>▧</span> Danh
-                    mục</button><button data-page="reports"
-                    class="nav-item w-full flex gap-3 items-center px-4 py-3 rounded-xl text-sm"><span>⚑</span> Báo cáo
-                    vi phạm</button><button data-page="notifications"
+                    dùng</button><a href="{{ route('admin.categories.index') }}"
+    class="w-full flex gap-3 items-center px-4 py-3
+    rounded-xl text-sm hover:bg-slate-700">
+
+    <span>▧</span>
+
+    Danh mục
+
+</a><a href="{{ route('admin.reports') }}" class="w-full flex gap-3 items-center px-4 py-3
+    rounded-xl text-sm hover:bg-slate-700">
+
+                    <span>⚑</span> Báo cáo vi phạm
+
+                </a><button data-page="notifications"
                     class="nav-item w-full flex gap-3 items-center px-4 py-3 rounded-xl text-sm"><span>♧</span> Thông
                     báo</button><button data-page="settings"
                     class="nav-item w-full flex gap-3 items-center px-4 py-3 rounded-xl text-sm"><span>⚙</span> Cài
@@ -245,35 +255,35 @@
 
                                 <tbody id="recentTable">
                                     @forelse ($recentPending as $listing)
-                                    <tr class="border-b dark:border-slate-700">
+                                                                    <tr class="border-b dark:border-slate-700">
 
-                                        <td class="py-3 font-medium">
-                                            {{ $listing->title }}
-                                        </td>
+                                                                        <td class="py-3 font-medium">
+                                                                            {{ $listing->title }}
+                                                                        </td>
 
-                                        <td>
-                                            {{ $listing->user?->name ?? 'Không xác định' }}
-                                        </td>
+                                                                        <td>
+                                                                            {{ $listing->user?->name ?? 'Không xác định' }}
+                                                                        </td>
 
-                                        <td>
-                                            {{ $listing->price !== null
-                                    ? number_format($listing->price, 0, ',', '.') . ' đ'
-                                    : 'Thỏa thuận' }}
-                                        </td>
+                                                                        <td>
+                                                                            {{ $listing->price !== null
+                                        ? number_format($listing->price, 0, ',', '.') . ' đ'
+                                        : 'Thỏa thuận' }}
+                                                                        </td>
 
-                                        <td>
-                                            <span class="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">
-                                                Chờ duyệt
-                                            </span>
-                                        </td>
+                                                                        <td>
+                                                                            <span class="text-xs text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">
+                                                                                Chờ duyệt
+                                                                            </span>
+                                                                        </td>
 
-                                    </tr>
+                                                                    </tr>
                                     @empty
-                                    <tr>
-                                        <td colspan="4" class="py-6 text-center text-slate-400">
-                                            Không có tin đăng chờ duyệt.
-                                        </td>
-                                    </tr>
+                                        <tr>
+                                            <td colspan="4" class="py-6 text-center text-slate-400">
+                                                Không có tin đăng chờ duyệt.
+                                            </td>
+                                        </tr>
                                     @endforelse
                                 </tbody>
                             </table>
@@ -287,22 +297,55 @@
                         <div class="flex flex-wrap gap-3 justify-between mb-5">
                             <div>
                                 <h2 id="tableTitle" class="font-bold text-lg">Danh sách</h2>
-                                <p class="text-sm text-slate-400">Bảng mẫu, chưa kết nối dữ liệu thật</p>
+                                <p class="text-sm text-slate-400">Quản lý dữ liệu hệ thống</p>
                             </div>
                             <div class="flex gap-2"><input id="filterTable"
                                     class="border dark:border-slate-600 dark:bg-slate-800 rounded-xl px-3 py-2 text-sm"
                                     placeholder="Tìm trong bảng..."><button id="addBtn"
                                     class="bg-indigo-600 text-white rounded-xl px-4 py-2 text-sm">+ Thêm mới</button>
                             </div>
+                            <select id="statusFilter" class="border dark:border-slate-600
+    dark:bg-slate-800 rounded-xl px-3 py-2 text-sm">
+
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="Chờ duyệt">Chờ duyệt</option>
+                                <option value="Đang bán">Đang bán</option>
+                                <option value="Đã bán">Đã bán</option>
+                                <option value="Từ chối">Từ chối</option>
+                                <option value="Đã ẩn">Đã ẩn</option>
+
+                            </select>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm text-left">
                                 <thead id="genericHead" class="border-b dark:border-slate-700 text-slate-400"></thead>
                                 <tbody id="genericBody"></tbody>
                             </table>
+                            <div id="pagination" class="flex flex-wrap items-center justify-between
+    gap-4 mt-5 pt-5 border-t dark:border-slate-700">
+
+                                <div class="flex items-center gap-3">
+                                    <span id="paginationInfo" class="text-sm text-slate-400">
+                                    </span>
+
+                                    <select id="pageSize" class="border rounded-lg px-3 py-2 text-sm
+            dark:bg-slate-800 dark:border-slate-600">
+
+                                        <option value="10">10 dòng</option>
+                                        <option value="20">20 dòng</option>
+                                        <option value="50">50 dòng</option>
+                                        <option value="100">100 dòng</option>
+
+                                    </select>
+                                </div>
+
+                                <div id="paginationButtons" class="flex items-center gap-2">
+                                </div>
+
+                            </div>
                         </div>
-                        <p class="text-xs text-slate-400 mt-5">Các nút thao tác chỉ dùng để trình diễn giao diện, không
-                            lưu thay đổi.</p>
+                        <p class="text-xs text-slate-400 mt-5">Kiểm duyệt tin đăng lưu vào hệ thống khi backend đã được
+                            kết nối.</p>
                     </div>
                 </section>
             </main>
@@ -311,88 +354,530 @@
     <div id="toast"
         class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white rounded-xl px-5 py-3 shadow-xl hidden text-sm"></div>
     <script>
-    const titles = {
-        dashboard: 'Tổng quan hệ thống',
-        listings: 'Quản lý tin đăng',
-        users: 'Quản lý người dùng',
-        categories: 'Quản lý danh mục',
-        reports: 'Báo cáo vi phạm',
-        notifications: 'Thông báo',
-        settings: 'Cài đặt hệ thống'
-    };
-    let current = 'dashboard';
+        const titles = {
+            dashboard: 'Tổng quan hệ thống',
+            listings: 'Quản lý tin đăng',
+            users: 'Quản lý người dùng',
+            categories: 'Quản lý danh mục',
+            reports: 'Báo cáo vi phạm',
+            notifications: 'Thông báo',
+            settings: 'Cài đặt hệ thống'
+        };
+        let current = 'dashboard';
+        let currentPage = 1;
+        let pageSize = 10;
+        const listingsData = @json($listings);
+        const usersData = @json($users);
 
-    function toast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        setTimeout(() => el.classList.add('hidden'), 2600)
-    }
+        const statusNames = {
+            published: 'Đang bán',
+            pending: 'Chờ duyệt',
+            sold: 'Đã bán',
+            rejected: 'Từ chối',
+            draft: 'Bản nháp',
+            hidden: 'Đã ẩn',
+        };
 
-    function renderTable(filter = '') {
-        const item = data[current];
-        if (!item) return;
-        document.getElementById('tableTitle').textContent = item.title;
-        document.getElementById('genericHead').innerHTML = '<tr>' + item.head.map(x =>
-            '<th class="py-3 pr-5 whitespace-nowrap">' + x + '</th>').join('') + '<th>Thao tác</th></tr>';
-        document.getElementById('genericBody').innerHTML = item.rows.filter(r => r.join(' ').toLowerCase().includes(
-                filter.toLowerCase())).map(r => '<tr class="border-b dark:border-slate-700">' + r.map(x =>
-                    '<td class="py-4 pr-5 whitespace-nowrap">' + x + '</td>').join('') +
-                '<td><button class="text-indigo-600 font-semibold demo-action">Xem</button></td></tr>').join('') ||
-            '<tr><td class="py-5" colspan="8">Không có dữ liệu phù hợp</td></tr>';
-        document.querySelectorAll('.demo-action').forEach(b => b.onclick = () => toast(
-            'Đây là thao tác minh họa — chưa có backend.'))
-    }
+        const data = {
+            listings: {
+                title: 'Danh sách tin đăng',
+                head: [
+                    'ID',
+                    'Tiêu đề',
+                    'Người bán',
+                    'Giá bán',
+                    'Trạng thái',
+                    'Ngày đăng'
+                ],
+                rows: listingsData.map(item => [
+                    item.id,
+                    item.title,
+                    item.user?.name ?? 'Không xác định',
+                    item.price != null
+                        ? Number(item.price).toLocaleString('vi-VN') + ' đ'
+                        : 'Thỏa thuận',
+                    statusNames[item.status] ?? item.status,
+                    item.created_at
+                        ? new Date(item.created_at).toLocaleDateString('vi-VN')
+                        : ''
+                ])
+            },
 
-    function page(p) {
-        current = p;
-        document.getElementById('dashboard').classList.toggle('hidden', p !== 'dashboard');
-        document.getElementById('generic').classList.toggle('hidden', p === 'dashboard');
-        document.getElementById('pageTitle').textContent = titles[p];
-        document.getElementById('breadcrumb').textContent = titles[p];
-        document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('nav-active', el.dataset.page === p));
-        if (p !== 'dashboard') {
-            document.getElementById('filterTable').value = '';
-            renderTable()
+            users: {
+                title: 'Danh sách người dùng',
+
+                head: [
+                    'ID',
+                    'Họ và tên',
+                    'Email',
+                    'Vai trò',
+                    'Tin đăng',
+                    'Trạng thái',
+                    'Ngày đăng ký'
+                ],
+
+                rows: usersData.map(item => [
+                    item.id,
+                    item.name,
+                    item.email,
+                    item.role,
+                    item.listings_count,
+                    item.status,
+
+                    item.created_at
+                        ? new Date(item.created_at)
+                            .toLocaleDateString('vi-VN')
+                        : ''
+                ])
+            }
+        };
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2600)
         }
-        document.getElementById('sidebar').classList.add('-translate-x-full')
-    }
-    document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => page(b.dataset.page));
-    document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle(
-        '-translate-x-full');
-    document.getElementById('themeBtn').onclick = () => {
-        document.documentElement.classList.toggle('dark');
-        localStorage.setItem('cdc-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light')
-    };
-    if (localStorage.getItem('cdc-theme') === 'dark') document.documentElement.classList.add('dark');
-    document.getElementById('filterTable').oninput = e => renderTable(e.target.value);
-    document.getElementById('addBtn').onclick = () => toast('Chức năng thêm mới sẽ được kết nối Laravel sau.');
-    document.getElementById('searchNav').oninput = e => {
-        const s = e.target.value.toLowerCase();
-        const found = Object.keys(titles).find(k => titles[k].toLowerCase().includes(s));
-        if (s && found) page(found)
-    };
-    document.getElementById('recentTable').innerHTML = data.listings.rows.slice(0, 3).map(r =>
-        '<tr class="border-b dark:border-slate-700"><td class="py-4">' + r[1] + '</td><td>' + r[2] + '</td><td>' +
-        r[3] + '</td><td><span class="text-indigo-600">' + r[4] + '</span></td></tr>').join('');
+
+        function renderTable(filter = '') {
+            const item = data[current];
+
+            const head = document.getElementById('genericHead');
+            const body = document.getElementById('genericBody');
+
+            head.replaceChildren();
+            body.replaceChildren();
+
+            if (!item) {
+                document.getElementById('tableTitle').textContent =
+                    titles[current];
+
+                const row = body.insertRow();
+                row.insertCell().textContent = 'Chưa kết nối dữ liệu';
+                document.getElementById('paginationInfo').textContent = '';
+                document.getElementById('paginationButtons').replaceChildren();
+                return;
+            }
+
+            document.getElementById('tableTitle').textContent =
+                item.title;
+
+            const headerRow = head.insertRow();
+
+            [...item.head, 'Thao tác'].forEach(value => {
+                const th = document.createElement('th');
+                th.className = 'py-3 pr-5 whitespace-nowrap';
+                th.textContent = value;
+                headerRow.appendChild(th);
+            });
+
+            const statusFilter =
+                document.getElementById('statusFilter').value;
+
+            const filteredRows = item.rows.filter(row => {
+
+                const matchesSearch = row.join(' ')
+                    .toLowerCase()
+                    .includes(filter.toLowerCase());
+
+                const matchesStatus =
+                    current !== 'listings' ||
+                    !statusFilter ||
+                    row[4] === statusFilter;
+
+                return matchesSearch && matchesStatus;
+            });
+            const totalRows = filteredRows.length;
+
+            const totalPages = Math.max(
+                1, Math.ceil(totalRows / pageSize)
+            );
+
+            currentPage = Math.min(currentPage, totalPages);
+
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+
+            const rows = filteredRows.slice(start, end);
+
+            renderPagination(totalRows, totalPages);
+
+            rows.forEach(values => {
+                const tr = body.insertRow();
+                tr.className = 'border-b dark:border-slate-700';
+
+                values.forEach(value => {
+                    const td = tr.insertCell();
+                    td.className = 'py-4 pr-5 whitespace-nowrap';
+                    td.textContent = value ?? '';
+
+                    if (value === 'Đang bán') {
+                        td.classList.add('text-green-500');
+                    }
+
+                    if (value === 'Chờ duyệt') {
+                        td.classList.add('text-amber-500');
+                    }
+
+                    if (value === 'Từ chối') {
+                        td.classList.add('text-red-500');
+                    }
+                    if (value === 'Hoạt động') {
+                        td.classList.add('text-green-500');
+                    }
+
+                    if (value === 'Đã khóa') {
+                        td.classList.add('text-red-500');
+                    }
+                });
+
+                const action = tr.insertCell();
+
+                const actions = document.createElement('div');
+
+                actions.className = 'flex items-center gap-3';
+
+                function addAction(label, color, callback) {
+
+                    const btn = document.createElement('button');
+
+                    btn.type = 'button';
+                    btn.textContent = label;
+                    btn.className = color + ' text-sm font-semibold';
+                    btn.onclick = callback;
+
+                    actions.appendChild(btn);
+                }
+
+                if (current === 'listings') {
+
+                    const id = values[0];
+                    const status = values[4];
+
+                    addAction('Xem', 'text-indigo-500', () => {
+                        viewListing(id);
+                    });
+
+                    if (status === 'Chờ duyệt') {
+
+                        addAction('Duyệt', 'text-green-500', () => {
+                            moderateListing(id, 'published');
+                        });
+
+                        addAction('Từ chối', 'text-red-500', () => {
+                            moderateListing(id, 'rejected');
+                        });
+                    }
+
+                    if (status === 'Đang bán') {
+
+                        addAction('Ẩn tin', 'text-amber-500', () => {
+                            moderateListing(id, 'hidden');
+                        });
+                    }
+
+                    if (
+                        status === 'Từ chối' ||
+                        status === 'Đã ẩn'
+                    ) {
+
+                        addAction('Duyệt lại', 'text-blue-500', () => {
+                            moderateListing(id, 'pending');
+                        });
+                    }
+
+                } else if (current === 'users') {
+
+                    const user = usersData.find(
+                        item => String(item.id) === String(values[0])
+                    );
+
+                    if (user) {
+
+                        const url = @json(route(
+                            'admin.users.show',
+                            ['user' => '__ID__']
+                        ));
+
+                        const detailUrl = url.replace(
+                            '__ID__',
+                            encodeURIComponent(user.id)
+                        );
+
+                        addAction('Xem', 'text-indigo-500', () => {
+                            window.location.href = detailUrl;
+                        });
+
+                        if (user.can_manage) {
+
+                            if (user.status === 'Hoạt động') {
+
+                                addAction('Khóa', 'text-red-500', () => {
+
+                                    window.location.href =
+                                        detailUrl + '#account-action';
+                                });
+
+                            } else {
+
+                                addAction('Mở khóa', 'text-green-500', () => {
+
+                                    window.location.href =
+                                        detailUrl + '#account-action';
+                                });
+                            }
+                        }
+                    }
+
+                } else {
+
+                    addAction('Xem', 'text-indigo-500', () => {
+                        toast('ID: ' + values[0]);
+                    });
+                }
+
+                action.appendChild(actions);
+            });
+
+            if (!rows.length) {
+                const tr = body.insertRow();
+                const td = tr.insertCell();
+
+                td.colSpan = item.head.length + 1;
+                td.className = 'py-6 text-center text-slate-400';
+                td.textContent = 'Không có dữ liệu phù hợp';
+            }
+        }
+        const moderateUrl = @json(\Illuminate\Support\Facades\Route::has('admin.listings.moderate') ? route('admin.listings.moderate', ['listing' => '__ID__']) : null);
+        const previewUrl = @json(\Illuminate\Support\Facades\Route::has('admin.listings.preview') ? route('admin.listings.preview', ['listing' => '__ID__']) : null);
+        const processingListings = new Set();
+
+        function viewListing(id) {
+            if (!previewUrl) return toast('Chưa cấu hình route xem chi tiết.');
+            window.open(previewUrl.replace('__ID__', encodeURIComponent(id)), '_blank', 'noopener,noreferrer');
+        }
+
+        async function moderateListing(id, status) {
+            if (!moderateUrl) return toast('Chưa cấu hình route kiểm duyệt.');
+            if (processingListings.has(id)) return;
+            let reason = null;
+            if (status === 'rejected') {
+                reason = prompt('Nhập lý do từ chối tin đăng:');
+                if (reason === null) return;
+                reason = reason.trim();
+                if (!reason || reason.length > 1000) return toast('Lý do phải từ 1 đến 1000 ký tự.');
+            } else {
+                const messages = {
+                    published: 'Bạn muốn duyệt tin đăng này?',
+                    hidden: 'Bạn muốn ẩn tin đăng này?',
+                    pending: 'Chuyển tin về trạng thái chờ duyệt?'
+                };
+                if (!confirm(messages[status])) return;
+            }
+            processingListings.add(id);
+            try {
+                const response = await fetch(moderateUrl.replace('__ID__', encodeURIComponent(id)), {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({ status, reason })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) throw new Error(result.message || `Kiểm duyệt thất bại (HTTP ${response.status}).`);
+                const row = data.listings.rows.find(r => String(r[0]) === String(id));
+                if (row) row[4] = statusNames[result.status] ?? result.status;
+                if (current === 'listings') renderTable(document.getElementById('filterTable').value);
+                toast(result.message);
+            } catch (error) {
+                toast(error.message || 'Lỗi kết nối máy chủ.');
+            } finally {
+                processingListings.delete(id);
+            }
+        }
+
+        function renderPagination(totalRows, totalPages) {
+
+            const container = document.getElementById(
+                'paginationButtons'
+            );
+
+            const info = document.getElementById(
+                'paginationInfo'
+            );
+
+            container.replaceChildren();
+
+            const start = totalRows === 0
+                ? 0
+                : (currentPage - 1) * pageSize + 1;
+
+            const end = Math.min(
+                currentPage * pageSize,
+                totalRows
+            );
+
+            info.textContent =
+                `Hiển thị ${start} - ${end} / ${totalRows} dữ liệu`;
+
+            function createButton(label, targetPage, disabled, active) {
+
+                const btn = document.createElement('button');
+
+                btn.textContent = label;
+
+                btn.className =
+                    'px-3 py-2 rounded-lg text-sm border transition ';
+
+                if (active) {
+                    btn.className +=
+                        'bg-indigo-600 text-white border-indigo-600';
+                } else {
+                    btn.className +=
+                        'dark:border-slate-600 hover:bg-slate-200 ' +
+                        'dark:hover:bg-slate-700';
+                }
+
+                if (disabled) {
+                    btn.disabled = true;
+                    btn.className +=
+                        ' opacity-40 cursor-not-allowed';
+                }
+
+                btn.onclick = () => {
+
+                    currentPage = targetPage;
+
+                    renderTable(
+                        document.getElementById('filterTable').value
+                    );
+                };
+
+                container.appendChild(btn);
+            }
+
+            createButton('«', 1, currentPage === 1, false);
+
+            createButton(
+                '‹',
+                currentPage - 1,
+                currentPage === 1,
+                false
+            );
+
+            const firstPage = Math.max(1, currentPage - 2);
+            const lastPage = Math.min(totalPages, currentPage + 2);
+
+            for (let i = firstPage; i <= lastPage; i++) {
+
+                createButton(
+                    i,
+                    i,
+                    false,
+                    currentPage === i
+                );
+            }
+
+            createButton(
+                '›',
+                currentPage + 1,
+                currentPage === totalPages,
+                false
+            );
+
+            createButton(
+                '»',
+                totalPages,
+                currentPage === totalPages,
+                false
+            );
+        }
+        function page(p) {
+
+            current = p;
+            document.getElementById('addBtn')
+                .classList.toggle('hidden', p === 'users');
+            currentPage = 1;
+            document.getElementById('dashboard').classList.toggle('hidden', p !== 'dashboard');
+            document.getElementById('generic').classList.toggle('hidden', p === 'dashboard');
+            document.getElementById('pageTitle').textContent = titles[p];
+            document.getElementById('breadcrumb').textContent = titles[p];
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('nav-active', el.dataset.page === p));
+            document.getElementById('statusFilter')
+                .classList.toggle('hidden', p !== 'listings');
+
+            document.getElementById('statusFilter').value = '';
+            if (p !== 'dashboard') {
+                document.getElementById('filterTable').value = '';
+                renderTable()
+            }
+            document.getElementById('sidebar').classList.add('-translate-x-full')
+
+        }
+        document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => page(b.dataset.page));
+        document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle(
+            '-translate-x-full');
+        document.getElementById('themeBtn').onclick = () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('cdc-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light')
+        };
+        if (localStorage.getItem('cdc-theme') === 'dark') document.documentElement.classList.add('dark');
+        document.getElementById('filterTable').oninput = e => {
+
+            currentPage = 1;
+
+            renderTable(e.target.value);
+        };
+
+        document.getElementById('statusFilter').onchange = () => {
+
+            currentPage = 1;
+
+            renderTable(
+                document.getElementById('filterTable').value
+            );
+        };
+        document.getElementById('pageSize').onchange = e => {
+
+            pageSize = Number(e.target.value);
+
+            currentPage = 1;
+
+            renderTable(
+                document.getElementById('filterTable').value
+            );
+        };
+        document.getElementById('addBtn').onclick = () => toast('Chức năng thêm mới sẽ được kết nối Laravel sau.');
+        document.getElementById('searchNav').oninput = e => {
+            const s = e.target.value.toLowerCase();
+            const found = Object.keys(titles).find(k => titles[k].toLowerCase().includes(s));
+            if (s && found) page(found)
+        };
+        const requestedPage =
+            new URLSearchParams(window.location.search).get('page');
+
+        if (requestedPage === 'users') {
+            page('users');
+        }
     </script>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
 
-        const months = [
-            'T1', 'T2', 'T3', 'T4',
-            'T5', 'T6', 'T7', 'T8',
-            'T9', 'T10', 'T11', 'T12'
-        ];
+            const months = [
+                'T1', 'T2', 'T3', 'T4',
+                'T5', 'T6', 'T7', 'T8',
+                'T9', 'T10', 'T11', 'T12'
+            ];
 
-        const listings = @json($monthlyListings);
-        const users = @json($monthlyUsers);
-        const moderationRate = @json($moderationRate);
+            const listings = @json($monthlyListings);
+            const users = @json($monthlyUsers);
+            const moderationRate = @json($moderationRate);
 
-        // 1. Biểu đồ tin đăng theo tháng
-        new ApexCharts(
-            document.querySelector('#monthlyChart'), {
+            // 1. Biểu đồ tin đăng theo tháng
+            new ApexCharts(
+                document.querySelector('#monthlyChart'), {
                 chart: {
                     type: 'bar',
                     height: 280,
@@ -424,11 +909,11 @@
                     }
                 }
             }
-        ).render();
+            ).render();
 
-        // 2. Biểu đồ kiểm duyệt
-        new ApexCharts(
-            document.querySelector('#goalChart'), {
+            // 2. Biểu đồ kiểm duyệt
+            new ApexCharts(
+                document.querySelector('#goalChart'), {
                 chart: {
                     type: 'radialBar',
                     height: 240
@@ -457,11 +942,11 @@
                 },
                 labels: ['Đã xử lý']
             }
-        ).render();
+            ).render();
 
-        // 3. Biểu đồ hoạt động hệ thống
-        new ApexCharts(
-            document.querySelector('#activityChart'), {
+            // 3. Biểu đồ hoạt động hệ thống
+            new ApexCharts(
+                document.querySelector('#activityChart'), {
                 chart: {
                     type: 'area',
                     height: 300,
@@ -470,13 +955,13 @@
                     }
                 },
                 series: [{
-                        name: 'Tin đăng mới',
-                        data: listings
-                    },
-                    {
-                        name: 'Người dùng mới',
-                        data: users
-                    }
+                    name: 'Tin đăng mới',
+                    data: listings
+                },
+                {
+                    name: 'Người dùng mới',
+                    data: users
+                }
                 ],
                 xaxis: {
                     categories: months
@@ -493,11 +978,11 @@
                     enabled: false
                 }
             }
-        ).render();
+            ).render();
 
-    });
+        });
+
     </script>
-    +
 </body>
 
 </html>

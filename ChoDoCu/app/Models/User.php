@@ -44,31 +44,26 @@ class User extends Authenticatable
      * @return array<string, string>
      */
     protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
+{
+    return [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+        'locked_at' => 'datetime',
+        'locked_until' => 'datetime',
+    ];
+}
     public function listings(): HasMany
 {
     return $this->hasMany(Listing::class);
 }
 public function roles()
 {
-    return $this->belongsToMany(
-        \App\Models\Role::class,
-        'user_roles',
-        'user_id',
-        'role_id'
-    );
+    return $this->belongsToMany(Role::class, 'user_roles');
 }
 
 public function hasRole(string $slug): bool
 {
-    return $this->roles()
-        ->where('slug', $slug)
-        ->exists();
+    return $this->roles()->where('slug', $slug)->exists();
 }
 
 public function hasPermission(string $slug): bool
@@ -78,5 +73,44 @@ public function hasPermission(string $slug): bool
             $query->where('slug', $slug);
         })
         ->exists();
+}
+public function favorites(): HasMany
+{
+    return $this->hasMany(Favorite::class);
+}
+// Kiểm tra tài khoản có đang bị khóa không
+public function isLocked(): bool
+{
+    return $this->locked_at !== null
+        && (
+            $this->locked_until === null
+            || $this->locked_until->isFuture()
+        );
+}
+
+// Kiểm tra quyền quản lý tài khoản khác
+public function canManageUser(User $target): bool
+{
+    // Không được tự khóa chính mình
+    if ($this->id === $target->id) {
+        return false;
+    }
+
+    $this->loadMissing('roles');
+    $target->loadMissing('roles');
+
+    // Không được khóa Super Admin
+    if ($target->roles->contains('slug', 'super-admin')) {
+        return false;
+    }
+
+    // Super Admin được quản lý Admin và thành viên
+    if ($this->roles->contains('slug', 'super-admin')) {
+        return true;
+    }
+
+    // Admin chỉ được quản lý thành viên thông thường
+    return $this->roles->contains('slug', 'admin')
+        && !$target->roles->contains('slug', 'admin');
 }
 }

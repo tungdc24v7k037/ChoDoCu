@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+
 class Listing extends Model
 {
     use SoftDeletes;
@@ -27,6 +28,9 @@ class Listing extends Model
         'phone',
         'status',
         'published_at',
+        'rejection_reason',
+        'reviewed_by',
+        'reviewed_at',
     ];
 
     protected function casts(): array
@@ -35,6 +39,7 @@ class Listing extends Model
             'price' => 'decimal:0',
             'is_negotiable' => 'boolean',
             'published_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -59,5 +64,16 @@ class Listing extends Model
         return $this->hasOne(ListingImage::class)
             ->where('is_primary', true);
     }
-    
+    public function reviewer(): BelongsTo
+{
+    return $this->belongsTo(User::class, 'reviewed_by');
+}
+public function reports(): HasMany
+{
+    return $this->hasMany(Report::class);
+}
+public function favorites(): HasMany
+{
+    return $this->hasMany(Favorite::class);
+}
 }

@@ -587,3 +587,53 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('createListingForm');
+
+    if (!form) return;
+
+    let submitting = false;
+
+    form.addEventListener('submit', function(event) {
+
+        if (event.defaultPrevented) return;
+
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+
+        submitting = true;
+
+        const button = form.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (button) {
+            button.disabled = true;
+            button.style.opacity = '0.6';
+            button.textContent = 'Đang đăng tin...';
+        }
+
+        if (window.Swal) {
+
+            Swal.fire({
+                title: 'Đang đăng tin...',
+                text: 'Vui lòng chờ hệ thống tải ảnh và lưu thông tin sản phẩm.',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+
+                didOpen: function () {
+                    Swal.showLoading();
+                }
+            });
+
+        }
+
+    });
+
+});
+</script>

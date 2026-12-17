@@ -30,7 +30,6 @@
 <body>
     @include('main.header')
 
-
     <div class="login-container">
         <div class="login-card">
             <div class="gradient-icon">
@@ -38,6 +37,47 @@
             </div>
             <div class="card-glow"></div>
             <div class="login-header">
+                {{-- THÔNG BÁO THÀNH CÔNG --}}
+
+                @if(session('success'))
+
+                    <div class="auth-alert auth-alert-success" role="status">
+
+                        <strong>Thành công!</strong>
+
+                        <p>{{ session('success') }}</p>
+
+                    </div>
+
+                @endif
+
+                {{-- THÔNG BÁO LỖI --}}
+
+                @if($errors->any())
+
+                    <div class="auth-alert auth-alert-error" role="alert">
+
+                        <strong>Không thể đăng nhập!</strong>
+
+                        @foreach($errors->all() as $error)
+
+                            <p>{{ $error }}</p>
+
+                        @endforeach
+
+                    </div>
+
+                @endif
+
+                @if(session('error'))
+
+                    <div class="auth-alert auth-alert-error" role="alert">
+
+                        <p>{{ session('error') }}</p>
+
+                    </div>
+
+                @endif
                 <h2>Chào mừng</h2>
                 <p>Đăng nhập để tiếp tục trải nghiệm</p>
             </div>
