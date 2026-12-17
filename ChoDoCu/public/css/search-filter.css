@@ -1,0 +1,130 @@
+.advanced-search {
+    max-width: 1150px;
+    margin: 25px auto;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, .03);
+}
+
+.advanced-search-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.advanced-search-header h3 {
+    font-size: 18px;
+    margin: 0;
+    color: #222;
+}
+
+.advanced-search-header h3 i {
+    color: #16a34a;
+    margin-right: 6px;
+}
+
+.reset-filter {
+    font-size: 14px;
+    color: #16a34a;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.filter-keyword {
+    margin-bottom: 18px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-group label {
+    color: #444;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.advanced-search input,
+.advanced-search select {
+    width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 12px;
+    background: #fafafa;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    font-size: 14px;
+    color: #333;
+    outline: none;
+    transition: .2s;
+}
+
+.advanced-search input:focus,
+.advanced-search select:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, .09);
+}
+
+.filter-action {
+    justify-content: flex-end;
+}
+
+.apply-filter {
+    height: 44px;
+    width: 100%;
+    background: #16a34a;
+    color: #fff;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.apply-filter:hover {
+    background: #15803d;
+}
+
+.search-result-count {
+    max-width: 1150px;
+    margin: 20px auto;
+    color: #555;
+    font-size: 15px;
+}
+
+.filter-errors {
+    background: #fee2e2;
+    color: #dc2626;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 900px) {
+    .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .advanced-search {
+        margin: 15px;
+        padding: 16px;
+    }
+}

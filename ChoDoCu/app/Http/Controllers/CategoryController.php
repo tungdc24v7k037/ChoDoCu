@@ -83,7 +83,7 @@ class CategoryController extends Controller
         ->latest()
         ->paginate(10)
         ->withQueryString();
-
+    
     return view('categories.show', compact(
         'category',
         'subCategories',

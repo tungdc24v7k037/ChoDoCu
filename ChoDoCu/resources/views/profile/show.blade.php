@@ -990,7 +990,7 @@
                                                 {{ strtoupper(substr($user->name, 0, 1)) }}
                                             </span>
                                         @endif
-
+                                        
                                         <div class="avatar-overlay">
                                             <i class="fa-solid fa-camera"></i>
                                             <span>Đổi ảnh</span>

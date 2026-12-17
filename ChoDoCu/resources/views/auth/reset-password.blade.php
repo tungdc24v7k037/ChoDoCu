@@ -1,39 +1,127 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+<!DOCTYPE html>
+<html lang="vi">
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+<head>
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+    <meta charset="UTF-8">
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+    <title>Đặt lại mật khẩu - Chợ Đồ Cũ</title>
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
+    <link rel="stylesheet"
+        href="{{ asset('css/password-reset.css') }}">
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
+</head>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+<body>
+
+    <div class="reset-card">
+
+        <a href="{{ route('home') }}">
+
+            <img src="{{ asset('img/logo.png') }}"
+                class="reset-logo"
+                alt="Chợ Đồ Cũ">
+
+        </a>
+
+        <h2>Đặt lại mật khẩu</h2>
+
+        <p class="reset-description">
+
+            Tạo mật khẩu mới để bảo vệ tài khoản của bạn.
+
+        </p>
+
+        @if($errors->any())
+
+            <div class="reset-error">
+
+                @foreach($errors->all() as $error)
+
+                    <p>{{ $error }}</p>
+
+                @endforeach
+
+            </div>
+
+        @endif
+
+        <form action="{{ route('password.update') }}"
+            method="POST">
+
+            @csrf
+
+            <input type="hidden"
+                name="token"
+                value="{{ $token }}">
+
+            <div class="reset-form-group">
+
+                <label for="email">
+                    Email
+                </label>
+
+                <input type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email', $email) }}"
+                    readonly
+                    required>
+
+            </div>
+
+            <div class="reset-form-group">
+
+                <label for="password">
+                    Mật khẩu mới
+                </label>
+
+                <input type="password"
+                    id="password"
+                    name="password"
+                    minlength="8"
+                    maxlength="64"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Ít nhất 8 ký tự">
+
+            </div>
+
+            <div class="reset-form-group">
+
+                <label for="password_confirmation">
+                    Xác nhận mật khẩu mới
+                </label>
+
+                <input type="password"
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Nhập lại mật khẩu mới">
+
+            </div>
+
+            <button type="submit" class="reset-button">
+
+                Đặt lại mật khẩu
+
+            </button>
+
+        </form>
+
+        <a href="{{ route('password.request') }}"
+            class="reset-back-link">
+
+            Yêu cầu liên kết mới
+
+        </a>
+
+    </div>
+
+</body>
+
+</html>

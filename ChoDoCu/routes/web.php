@@ -17,6 +17,9 @@ use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ListingHistoryController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\ForgotPasswordController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+use Illuminate\Http\Request;
 /*
 |--------------------------------------------------------------------------
 | Trang chủ
@@ -197,23 +200,28 @@ Route::middleware('auth')->group(
     */
 
         // CHAT
-        Route::get('/chat', [ChatController::class, 'index'])
-            ->name('chat.index');
+      Route::get('/chat', [ChatController::class, 'index'])
+    ->middleware('verified')
+    ->name('chat.index');
 
-        Route::post('/chat/start/{listing}', [ChatController::class, 'start'])
-            ->name('chat.start');
+Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])
+    ->name('chat.unreadCount');
 
-        Route::get('/chat/unread-count', [ChatController::class, 'unreadCount'])
-            ->name('chat.unreadCount');
+Route::post('/chat/start/{listing}', [ChatController::class, 'start'])
+    ->middleware('verified')
+    ->name('chat.start');
 
-        Route::get('/chat/{conversation}', [ChatController::class, 'show'])
-            ->name('chat.show');
+Route::get('/chat/{conversation}', [ChatController::class, 'show'])
+    ->middleware('verified')
+    ->name('chat.show');
 
-        Route::post('/chat/{conversation}/send', [ChatController::class, 'send'])
-            ->name('chat.send');
+Route::post('/chat/{conversation}/send', [ChatController::class, 'send'])
+    ->middleware('verified')
+    ->name('chat.send');
 
-        Route::post('/chat/{conversation}/read', [ChatController::class, 'markAsRead'])
-            ->name('chat.read');
+Route::post('/chat/{conversation}/read', [ChatController::class, 'markAsRead'])
+    ->middleware('verified')
+    ->name('chat.read');
 
         /*
     |--------------------------------------------------------------------------
@@ -222,9 +230,11 @@ Route::middleware('auth')->group(
     */
 
         Route::get('/createnews', [NewsController::class, 'index'])
+            ->middleware('verified')
             ->name('createnews');
 
         Route::post('/createnews', [NewsController::class, 'store'])
+            ->middleware('verified')
             ->name('listings.store');
 
         /*
@@ -245,7 +255,7 @@ Route::middleware('auth')->group(
 
 
         // THÔNG BÁO HỆ THỐNG
-
+    
         Route::get(
             '/notifications',
             [NotificationController::class, 'index']
@@ -271,7 +281,7 @@ Route::middleware('auth')->group(
             ->name('reports.store');
 
         // SẢN PHẨM YÊU THÍCH
-
+    
         Route::get(
             '/favorites',
             [FavoriteController::class, 'index']
@@ -291,7 +301,7 @@ Route::middleware('auth')->group(
             ->whereNumber('listingId')
             ->name('favorites.destroy');
         // GIAO DỊCH VÀ ĐÁNH GIÁ
-
+    
         Route::get(
             '/chat/{conversation}/trade',
             [TradeController::class, 'panel']
@@ -329,3 +339,89 @@ Route::middleware('auth')->group(
     }
 
 );
+Route::middleware('guest')->group(function () {
+
+    // Nhập email
+    Route::get('/forgot-password', [
+        ForgotPasswordController::class,
+        'index'
+    ])->name('password.request');
+
+    // Gửi email
+    Route::post('/forgot-password', [
+        ForgotPasswordController::class,
+        'sendResetLink'
+    ])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    // Mở liên kết đặt lại mật khẩu
+    Route::get('/reset-password/{token}', [
+        ForgotPasswordController::class,
+        'resetForm'
+    ])->name('password.reset');
+
+    // Lưu mật khẩu mới
+    Route::post('/reset-password', [
+        ForgotPasswordController::class,
+        'resetPassword'
+    ])
+        ->middleware('throttle:5,1')
+        ->name('password.update');
+});
+/*
+|--------------------------------------------------------------------------
+| Xác thực email
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->group(function () {
+
+    // Trang thông báo xác thực email
+    Route::get('/email/verify', function () {
+        return view('auth.verify-email');
+    })->name('verification.notice');
+
+    // Xác nhận email
+    Route::get(
+        '/email/verify/{id}/{hash}',
+        function (EmailVerificationRequest $request) {
+
+            $request->fulfill();
+
+            return redirect()
+                ->route('verification.notice')
+                ->with('success', 'Xác thực email thành công!');
+        }
+    )->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+
+    // Gửi lại email xác thực
+    Route::post(
+        '/email/verification-notification',
+        function (Request $request) {
+
+            if ($request->user()->hasVerifiedEmail()) {
+                return redirect()->route('home');
+            }
+
+            try {
+                $request->user()
+                    ->sendEmailVerificationNotification();
+
+                return back()->with(
+                    'success',
+                    'Đã gửi lại liên kết xác thực. Vui lòng kiểm tra Gmail.'
+                );
+            } catch (\Throwable $e) {
+
+                report($e);
+
+                return back()->withErrors([
+                    'email' => 'Không thể gửi email. Vui lòng thử lại sau.'
+                ]);
+            }
+        }
+    )->middleware('throttle:3,1')
+        ->name('verification.send');
+});

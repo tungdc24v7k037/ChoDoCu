@@ -1,25 +1,101 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>Quên mật khẩu - Chợ Đồ Cũ</title>
+
+    <link rel="stylesheet"
+        href="{{ asset('css/password-reset.css') }}">
+
+</head>
+
+<body>
+
+    <div class="reset-card">
+
+        <a href="{{ route('home') }}">
+
+            <img src="{{ asset('img/logo.png') }}"
+                class="reset-logo"
+                alt="Chợ Đồ Cũ">
+
+        </a>
+
+        <h2>Quên mật khẩu?</h2>
+
+        <p class="reset-description">
+
+            Nhập email đã đăng ký để nhận liên kết
+            đặt lại mật khẩu.
+
+        </p>
+
+        @if(session('success'))
+
+            <div class="reset-success">
+                {{ session('success') }}
+            </div>
+
+        @endif
+
+        @if($errors->any())
+
+            <div class="reset-error">
+
+                @foreach($errors->all() as $error)
+
+                    <p>{{ $error }}</p>
+
+                @endforeach
+
+            </div>
+
+        @endif
+
+        <form action="{{ route('password.email') }}"
+            method="POST">
+
+            @csrf
+
+            <div class="reset-form-group">
+
+                <label for="email">
+                    Địa chỉ email
+                </label>
+
+                <input type="email"
+                    id="email"
+                    name="email"
+                    required
+                    autocomplete="email"
+                    value="{{ old('email') }}"
+                    placeholder="example@gmail.com">
+
+            </div>
+
+            <button type="submit" class="reset-button">
+
+                Gửi liên kết đặt lại mật khẩu
+
+            </button>
+
+        </form>
+
+        <a href="{{ route('login') }}"
+            class="reset-back-link">
+
+            ← Quay lại đăng nhập
+
+        </a>
+
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+</body>
 
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+</html>

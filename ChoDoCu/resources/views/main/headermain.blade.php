@@ -57,7 +57,24 @@
                             </span>
                         @endif
                     </a>
+                    @if(auth()->user()->hasVerifiedEmail())
 
+                        <span class="verified-badge" title="Đã xác thực email">
+
+                            <i class="fa-solid fa-circle-check"></i>
+
+                        </span>
+
+                    @else
+
+                        <a href="{{ route('verification.notice') }}" class="unverified-badge" title="Xác thực địa chỉ email">
+
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            Xác thực
+
+                        </a>
+
+                    @endif
                     {{-- Tên user --}}
                     <a href="{{ route('profile') }}" class="user-name">
                         {{ Auth::user()->name }}

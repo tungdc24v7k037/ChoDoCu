@@ -136,7 +136,11 @@
                             Ghi nhớ
                         </label>
                     </div>
-                    <a href="#" class="forgot-link">Quên mật khẩu?</a>
+                    <a href="{{ route('password.request') }}" class="forgot-link">
+
+                        Quên mật khẩu?
+
+                    </a>
                 </div>
 
                 <button type="submit" class="gradient-button">
