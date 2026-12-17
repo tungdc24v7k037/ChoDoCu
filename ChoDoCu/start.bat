@@ -19,7 +19,7 @@ if not exist "public\build\manifest.json" (
 
 echo.
 echo Dang khoi dong Chat Realtime...
-start "ChoDoCu - Reverb" cmd /k "php artisan reverb:start"
+start "ChoDoCu - Reverb" cmd /k "php artisan reverb:start --host=127.0.0.1 --port=8080"
 
 echo.
 echo Dang khoi dong Laravel...
